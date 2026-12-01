@@ -492,7 +492,7 @@ function TaskArowV2(props) {
         props.onToggle(task)
       },
       style: v2CheckStyle(task),
-    }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: '#0b0e14', strokeWidth: 3 }) : null),
+    }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: V2_T.accent.on, strokeWidth: 3 }) : null),
     h(
       'div',
       { style: { flex: '1 1 auto', minWidth: 0 } },
@@ -2593,7 +2593,7 @@ function TaskTabV2(props) {
       left: '0',
       right: '0',
       bottom: '0',
-      background: 'rgba(0,0,0,0.45)',
+      background: V2_T.surface.overlay,
       zIndex: '99998',
       display: 'flex',
       alignItems: 'center',
@@ -2891,7 +2891,7 @@ function TaskTabV2(props) {
     const mask = document.createElement('div')
     Object.assign(mask.style, {
       position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
-      background: 'rgba(0,0,0,0.45)', zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: V2_T.surface.overlay, zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
     })
     const panel = document.createElement('div')
     Object.assign(panel.style, {
@@ -3097,7 +3097,7 @@ function TaskTabV2(props) {
     const mask = document.createElement('div')
     Object.assign(mask.style, {
       position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
-      background: 'rgba(0,0,0,0.45)', zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: V2_T.surface.overlay, zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
     })
     const panel = document.createElement('div')
     Object.assign(panel.style, {
@@ -4476,7 +4476,7 @@ function TaskTabV2(props) {
           type: 'button',
           onClick: function onClick() { toggleTask(task) },
           style: v2CheckStyle(task),
-        }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: '#0b0e14', strokeWidth: 3 }) : null),
+        }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: V2_T.accent.on, strokeWidth: 3 }) : null),
         h('input', {
           value: task.title,
           onChange: function onChange(e) { update({ detail: Object.assign({}, task, { title: e.target.value }) }) },
@@ -4851,7 +4851,7 @@ function TaskTabV2(props) {
           ? h('button', { type: 'button', onClick: function onClick() { restoreTask(task) }, style: v2BtnStyle('soft', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, background: V2_T.surface.panel3, color: V2_T.text.primary }) }, '恢复')
           : h('button', { type: 'button', onClick: function onClick() { deleteTask(task) }, style: v2BtnStyle('ghost', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, color: V2_T.status.danger }) }, '删除'),
         state.scope.kind === 'trash'
-          ? h('button', { type: 'button', onClick: function onClick() { purgeTask(task) }, style: v2BtnStyle('danger', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, border: '1px solid ' + V2_T.status.danger + '55' }) }, '彻底删除')
+          ? h('button', { type: 'button', onClick: function onClick() { purgeTask(task) }, style: v2BtnStyle('danger', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, border: '1px solid ' + V2_T.status.dangerLine }) }, '彻底删除')
           : null,
       ),
     )

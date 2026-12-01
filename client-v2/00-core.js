@@ -193,7 +193,7 @@ function v2BtnStyle(kind, extra) {
     whiteSpace: 'nowrap',
   }
   if (kind === 'primary') {
-    return Object.assign(base, { background: V2.accent, borderColor: V2.accent, color: '#fff' }, extra || {})
+    return Object.assign(base, { background: V2.accent, borderColor: V2.accent, color: V2_T.accent.on }, extra || {})
   }
   if (kind === 'soft') {
     return Object.assign(base, { background: V2.hover, color: V2.text }, extra || {})

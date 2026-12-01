@@ -9874,7 +9874,7 @@ function v2BtnStyle(kind, extra) {
     whiteSpace: 'nowrap',
   }
   if (kind === 'primary') {
-    return Object.assign(base, { background: V2.accent, borderColor: V2.accent, color: '#fff' }, extra || {})
+    return Object.assign(base, { background: V2.accent, borderColor: V2.accent, color: V2_T.accent.on }, extra || {})
   }
   if (kind === 'soft') {
     return Object.assign(base, { background: V2.hover, color: V2.text }, extra || {})
@@ -9921,12 +9921,224 @@ function v2PriorityClass(priority) {
   return 'v2-pri-' + (priority || 'none')
 }
 
-/* ---- 05-tokens.js (149 lines) ---- */
-/* ═══════════════════════ UI/UX · A2 轻量卡片设计 token ═══════════════════════
- * 方向：A2 轻量卡片（2026-11-19 用户选定）
- * 原则：深色底 + 明度分层圆角卡片 + 品牌蓝强调；0 新依赖；仅使用内联样式对象。
+/* ---- 05-tokens.js (380 lines) ---- */
+/* ═══════════════════════ UI/UX · A2 主题 token ═══════════════════════
+ * 方向：A2 轻量卡片（2026-11-19 用户选定），2026-11-30 接入纯色主题系统。
+ * 颜色全部走 CSS 变量（--v2-*），切换主题只改根元素变量，不需要重渲染 React 树。
+ * 六套主题：靛蓝 / 松绿 / 琥珀 / 樱粉 / 石墨 / 雪白（3 深 3 浅）。
+ * 校验：theme-audit 要求正文、弱化、强调、按钮字、状态胶囊 ≥ WCAG AA 4.5。
  * 本文件在 build-v2 中排在 00-core 之后、10-shell 之前，可直接引用 V2 / COLORS。
  */
+
+const V2_THEME_SETTINGS_KEY = 'lifeos.v2.settings'
+const V2_THEME_DEFAULT = 'indigo'
+
+/* 主题表：键名与设置项 V2_SETTINGS_ENUMS.theme 一一对应（60-settings.js） */
+const V2_THEMES = {
+  indigo: {
+    name: '靛蓝',
+    mode: 'dark',
+    desc: '冷静理性的默认深色',
+    vars: {
+      '--v2-app': '#141827', '--v2-shell': '#181d2e', '--v2-side': '#1b2134',
+      '--v2-panel': '#1f2539', '--v2-panel2': '#252c44', '--v2-panel3': '#2d3550', '--v2-input': '#1b2134',
+      '--v2-overlay': 'rgba(6,7,15,0.64)',
+      '--v2-border': '#333b58', '--v2-border-strong': '#42507a', '--v2-grid': 'rgba(51,59,88,0.55)',
+      '--v2-accent': '#8b9aff', '--v2-accent-soft': 'rgba(139,154,255,0.14)', '--v2-accent-line': 'rgba(139,154,255,0.45)',
+      '--v2-accent-on': '#141827', '--v2-accent-hover': '#a3aeff', '--v2-accent-wash': 'rgba(139,154,255,0.06)',
+      '--v2-text': '#eef0ff', '--v2-text-2': '#b7bddf', '--v2-text-3': '#969cc1',
+      '--v2-success': '#5fd1a8', '--v2-success-soft': 'rgba(95,209,168,0.12)', '--v2-success-line': 'rgba(95,209,168,0.45)',
+      '--v2-warn': '#f0c05e', '--v2-warn-soft': 'rgba(240,192,94,0.12)', '--v2-warn-line': 'rgba(240,192,94,0.45)',
+      '--v2-danger': '#ff8f8f', '--v2-danger-soft': 'rgba(255,143,143,0.12)', '--v2-danger-line': 'rgba(255,143,143,0.40)',
+      '--v2-violet': '#c4b5fd', '--v2-violet-soft': 'rgba(196,181,253,0.12)',
+      '--v2-hover': 'rgba(255,255,255,0.05)',
+      '--v2-shadow-card': '0 1px 2px rgba(0,0,0,0.28)',
+      '--v2-shadow-raise': '0 12px 32px rgba(0,0,0,0.38)',
+      '--v2-shadow-pop': '0 20px 52px rgba(0,0,0,0.55)',
+    },
+  },
+  forest: {
+    name: '松绿',
+    mode: 'light',
+    desc: '浅绿底 + 白卡片，黑字久看不累',
+    vars: {
+      '--v2-app': '#e8f3ed', '--v2-shell': '#ffffff', '--v2-side': '#f4faf7',
+      '--v2-panel': '#ffffff', '--v2-panel2': '#eef7f1', '--v2-panel3': '#dcece3', '--v2-input': '#ffffff',
+      '--v2-overlay': 'rgba(16,40,30,0.35)',
+      '--v2-border': '#cfe0d7', '--v2-border-strong': '#a9c6b8', '--v2-grid': 'rgba(169,198,184,0.45)',
+      '--v2-accent': '#0f766e', '--v2-accent-soft': 'rgba(15,118,110,0.10)', '--v2-accent-line': 'rgba(15,118,110,0.35)',
+      '--v2-accent-on': '#ffffff', '--v2-accent-hover': '#0b5f59', '--v2-accent-wash': 'rgba(15,118,110,0.05)',
+      '--v2-text': '#0f2019', '--v2-text-2': '#3c584c', '--v2-text-3': '#546e62',
+      '--v2-success': '#166534', '--v2-success-soft': 'rgba(22,101,52,0.10)', '--v2-success-line': 'rgba(22,101,52,0.35)',
+      '--v2-warn': '#854d0e', '--v2-warn-soft': 'rgba(133,77,14,0.10)', '--v2-warn-line': 'rgba(133,77,14,0.35)',
+      '--v2-danger': '#b91c1c', '--v2-danger-soft': 'rgba(185,28,28,0.10)', '--v2-danger-line': 'rgba(185,28,28,0.30)',
+      '--v2-violet': '#6d28d9', '--v2-violet-soft': 'rgba(109,40,217,0.10)',
+      '--v2-hover': 'rgba(16,40,30,0.05)',
+      '--v2-shadow-card': '0 1px 2px rgba(16,40,30,0.06)',
+      '--v2-shadow-raise': '0 10px 28px rgba(16,40,30,0.10)',
+      '--v2-shadow-pop': '0 18px 44px rgba(16,40,30,0.16)',
+    },
+  },
+  amber: {
+    name: '琥珀',
+    mode: 'light',
+    desc: '浅杏底 + 白卡片，暖而不暗',
+    vars: {
+      '--v2-app': '#faf3e6', '--v2-shell': '#ffffff', '--v2-side': '#fdf8ee',
+      '--v2-panel': '#ffffff', '--v2-panel2': '#fdf6e9', '--v2-panel3': '#f6e6c8', '--v2-input': '#ffffff',
+      '--v2-overlay': 'rgba(60,40,10,0.35)',
+      '--v2-border': '#e5d3b3', '--v2-border-strong': '#c9b183', '--v2-grid': 'rgba(201,177,131,0.45)',
+      '--v2-accent': '#9c5410', '--v2-accent-soft': 'rgba(156,84,16,0.10)', '--v2-accent-line': 'rgba(156,84,16,0.35)',
+      '--v2-accent-on': '#ffffff', '--v2-accent-hover': '#86460b', '--v2-accent-wash': 'rgba(156,84,16,0.05)',
+      '--v2-text': '#241a0c', '--v2-text-2': '#5c4526', '--v2-text-3': '#7a6040',
+      '--v2-success': '#166534', '--v2-success-soft': 'rgba(22,101,52,0.10)', '--v2-success-line': 'rgba(22,101,52,0.35)',
+      '--v2-warn': '#7d6a00', '--v2-warn-soft': 'rgba(125,106,0,0.10)', '--v2-warn-line': 'rgba(125,106,0,0.35)',
+      '--v2-danger': '#b3122f', '--v2-danger-soft': 'rgba(179,18,47,0.10)', '--v2-danger-line': 'rgba(179,18,47,0.30)',
+      '--v2-violet': '#7c3aed', '--v2-violet-soft': 'rgba(124,58,237,0.10)',
+      '--v2-hover': 'rgba(60,40,10,0.05)',
+      '--v2-shadow-card': '0 1px 2px rgba(60,40,10,0.06)',
+      '--v2-shadow-raise': '0 10px 28px rgba(60,40,10,0.10)',
+      '--v2-shadow-pop': '0 18px 44px rgba(60,40,10,0.16)',
+    },
+  },
+  rose: {
+    name: '樱粉',
+    mode: 'light',
+    desc: '浅粉底 + 白卡片，柔和不清淡',
+    vars: {
+      '--v2-app': '#fbeef3', '--v2-shell': '#ffffff', '--v2-side': '#fdf4f7',
+      '--v2-panel': '#ffffff', '--v2-panel2': '#fdf1f5', '--v2-panel3': '#f7dde7', '--v2-input': '#ffffff',
+      '--v2-overlay': 'rgba(60,20,35,0.35)',
+      '--v2-border': '#eccfd9', '--v2-border-strong': '#cfa3b3', '--v2-grid': 'rgba(207,163,179,0.45)',
+      '--v2-accent': '#be185d', '--v2-accent-soft': 'rgba(190,24,93,0.10)', '--v2-accent-line': 'rgba(190,24,93,0.35)',
+      '--v2-accent-on': '#ffffff', '--v2-accent-hover': '#a51450', '--v2-accent-wash': 'rgba(190,24,93,0.05)',
+      '--v2-text': '#2a1018', '--v2-text-2': '#5f3a47', '--v2-text-3': '#83596a',
+      '--v2-success': '#166534', '--v2-success-soft': 'rgba(22,101,52,0.10)', '--v2-success-line': 'rgba(22,101,52,0.35)',
+      '--v2-warn': '#854d0e', '--v2-warn-soft': 'rgba(133,77,14,0.10)', '--v2-warn-line': 'rgba(133,77,14,0.35)',
+      '--v2-danger': '#b91c1c', '--v2-danger-soft': 'rgba(185,28,28,0.10)', '--v2-danger-line': 'rgba(185,28,28,0.30)',
+      '--v2-violet': '#7c3aed', '--v2-violet-soft': 'rgba(124,58,237,0.10)',
+      '--v2-hover': 'rgba(60,20,35,0.05)',
+      '--v2-shadow-card': '0 1px 2px rgba(60,20,35,0.06)',
+      '--v2-shadow-raise': '0 10px 28px rgba(60,20,35,0.10)',
+      '--v2-shadow-pop': '0 18px 44px rgba(60,20,35,0.16)',
+    },
+  },
+  graphite: {
+    name: '石墨',
+    mode: 'dark',
+    desc: '中性灰，彩色只留给状态',
+    vars: {
+      '--v2-app': '#15171a', '--v2-shell': '#1a1d21', '--v2-side': '#1e2226',
+      '--v2-panel': '#23272c', '--v2-panel2': '#2a2f35', '--v2-panel3': '#333940', '--v2-input': '#1e2226',
+      '--v2-overlay': 'rgba(6,7,10,0.64)',
+      '--v2-border': '#3a4048', '--v2-border-strong': '#4c545e', '--v2-grid': 'rgba(58,64,72,0.55)',
+      '--v2-accent': '#9aa6b6', '--v2-accent-soft': 'rgba(154,166,182,0.16)', '--v2-accent-line': 'rgba(154,166,182,0.45)',
+      '--v2-accent-on': '#15171a', '--v2-accent-hover': '#b3bfcd', '--v2-accent-wash': 'rgba(154,166,182,0.06)',
+      '--v2-text': '#eef1f5', '--v2-text-2': '#bcc3cc', '--v2-text-3': '#9aa2ac',
+      '--v2-success': '#7fcf9f', '--v2-success-soft': 'rgba(127,207,159,0.12)', '--v2-success-line': 'rgba(127,207,159,0.45)',
+      '--v2-warn': '#e6c07a', '--v2-warn-soft': 'rgba(230,192,122,0.12)', '--v2-warn-line': 'rgba(230,192,122,0.45)',
+      '--v2-danger': '#f08a92', '--v2-danger-soft': 'rgba(240,138,146,0.12)', '--v2-danger-line': 'rgba(240,138,146,0.40)',
+      '--v2-violet': '#c4b5fd', '--v2-violet-soft': 'rgba(196,181,253,0.12)',
+      '--v2-hover': 'rgba(255,255,255,0.05)',
+      '--v2-shadow-card': '0 1px 2px rgba(0,0,0,0.28)',
+      '--v2-shadow-raise': '0 12px 32px rgba(0,0,0,0.36)',
+      '--v2-shadow-pop': '0 20px 52px rgba(0,0,0,0.52)',
+    },
+  },
+  snow: {
+    name: '雪白',
+    mode: 'light',
+    desc: '浅色纯色，白天/投影场景',
+    vars: {
+      '--v2-app': '#f4f5f8', '--v2-shell': '#fafbfc', '--v2-side': '#ffffff',
+      '--v2-panel': '#ffffff', '--v2-panel2': '#f0f2f6', '--v2-panel3': '#e6e9f0', '--v2-input': '#ffffff',
+      '--v2-overlay': 'rgba(20,30,60,0.35)',
+      '--v2-border': '#d9dee7', '--v2-border-strong': '#bcc4d2', '--v2-grid': 'rgba(188,196,210,0.45)',
+      '--v2-accent': '#4f63d2', '--v2-accent-soft': 'rgba(79,99,210,0.10)', '--v2-accent-line': 'rgba(79,99,210,0.40)',
+      '--v2-accent-on': '#ffffff', '--v2-accent-hover': '#4356c2', '--v2-accent-wash': 'rgba(79,99,210,0.05)',
+      '--v2-text': '#1b2130', '--v2-text-2': '#49536b', '--v2-text-3': '#5f697f',
+      '--v2-success': '#1f7a52', '--v2-success-soft': 'rgba(31,122,82,0.12)', '--v2-success-line': 'rgba(31,122,82,0.40)',
+      '--v2-warn': '#8f5e0f', '--v2-warn-soft': 'rgba(143,94,15,0.12)', '--v2-warn-line': 'rgba(143,94,15,0.40)',
+      '--v2-danger': '#b83c4e', '--v2-danger-soft': 'rgba(184,60,78,0.12)', '--v2-danger-line': 'rgba(184,60,78,0.35)',
+      '--v2-violet': '#5b4bd6', '--v2-violet-soft': 'rgba(91,75,214,0.10)',
+      '--v2-hover': 'rgba(20,30,60,0.045)',
+      '--v2-shadow-card': '0 1px 2px rgba(16,24,40,0.06)',
+      '--v2-shadow-raise': '0 10px 28px rgba(16,24,40,0.10)',
+      '--v2-shadow-pop': '0 18px 44px rgba(16,24,40,0.16)',
+    },
+  },
+}
+
+const V2_THEME_KEYS = Object.keys(V2_THEMES)
+
+function v2ReadThemeKey() {
+  try {
+    const raw = window.localStorage.getItem(V2_THEME_SETTINGS_KEY)
+    const parsed = raw ? JSON.parse(raw) : null
+    const key = parsed && parsed.theme
+    if (key && V2_THEMES[key]) return key
+  } catch (error) {
+    /* localStorage 不可用或内容损坏时回退默认主题 */
+  }
+  return V2_THEME_DEFAULT
+}
+
+/* 只改根元素上的 CSS 变量：已渲染的 inline style 会在下一次绘制时重新解析 var()，
+ * 因此切换主题不需要 React 重渲染，也不会闪回旧色。
+ * 同时写到 LifeOS 面板根节点上：万一面板被挂到 shadow/隔离容器里，变量仍然可见。 */
+function v2ApplyTheme(key) {
+  const resolved = V2_THEMES[key] ? key : V2_THEME_DEFAULT
+  const theme = V2_THEMES[resolved]
+  try {
+    if (typeof document === 'undefined' || !document.documentElement) return resolved
+    const root = document.documentElement
+    const targets = [root]
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-lifeos-v2="1"]'), function addPanel(node) {
+        targets.push(node)
+      })
+    } catch (error) {
+      /* 老浏览器忽略 */
+    }
+    targets.forEach(function applyTo(target) {
+      Object.keys(theme.vars).forEach(function applyVar(name) {
+        target.style.setProperty(name, theme.vars[name])
+      })
+    })
+    root.setAttribute('data-lifeos-theme', resolved)
+  } catch (error) {
+    /* 非浏览器环境忽略 */
+  }
+  return resolved
+}
+
+/* 设置页「关于」里的自检：确认变量到底有没有落到页面 */
+function v2ThemeProbe() {
+  try {
+    const root = document.documentElement
+    const app = window.getComputedStyle ? window.getComputedStyle(root).getPropertyValue('--v2-app').trim() : ''
+    return {
+      theme: root.getAttribute('data-lifeos-theme') || '（未写入）',
+      app: app || '（变量未生效）',
+      panels: document.querySelectorAll('[data-lifeos-v2="1"]').length,
+    }
+  } catch (error) {
+    return { theme: '（读取失败）', app: '（读取失败）', panels: 0 }
+  }
+}
+
+v2ApplyTheme(v2ReadThemeKey())
+
+try {
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('lifeos:settings-changed', function onThemeSetting(event) {
+      const detail = event && event.detail
+      if (detail && typeof detail.theme === 'string') v2ApplyTheme(detail.theme)
+    })
+  }
+} catch (error) {
+  /* 非浏览器环境忽略 */
+}
 
 const V2_T = {
   space: { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x7: 32 },
@@ -9934,43 +10146,62 @@ const V2_T = {
   font: { caption: 11, meta: 12, body: 13, title: 15, hero: 18 },
   line: { hair: 1, row: 40, header: 52, input: 34 },
   surface: {
-    app: '#0e131c',
-    shell: '#101722',
-    side: '#121a26',
-    panel: '#172030',
-    panel2: '#1c2739',
-    panel3: '#233047',
-    input: '#121a27',
-    overlay: 'rgba(4,8,14,0.62)',
+    app: 'var(--v2-app)',
+    shell: 'var(--v2-shell)',
+    side: 'var(--v2-side)',
+    panel: 'var(--v2-panel)',
+    panel2: 'var(--v2-panel2)',
+    panel3: 'var(--v2-panel3)',
+    input: 'var(--v2-input)',
+    overlay: 'var(--v2-overlay)',
+    hover: 'var(--v2-hover)',
   },
-  border: { subtle: '#2a374c', strong: '#35455f' },
-  accent: { base: '#6ea8fe', soft: 'rgba(110,168,254,0.16)', line: 'rgba(110,168,254,0.5)' },
-  text: { primary: '#eaf0fb', secondary: '#b3c0d6', tertiary: '#8190a8' },
+  border: {
+    subtle: 'var(--v2-border)',
+    strong: 'var(--v2-border-strong)',
+    grid: 'var(--v2-grid)',
+  },
+  accent: {
+    base: 'var(--v2-accent)',
+    soft: 'var(--v2-accent-soft)',
+    line: 'var(--v2-accent-line)',
+    on: 'var(--v2-accent-on)',
+    hover: 'var(--v2-accent-hover)',
+    wash: 'var(--v2-accent-wash)',
+  },
+  text: {
+    primary: 'var(--v2-text)',
+    secondary: 'var(--v2-text-2)',
+    tertiary: 'var(--v2-text-3)',
+  },
   status: {
-    success: '#62dfae',
-    successSoft: 'rgba(98,223,174,0.12)',
-    warn: '#f5cd79',
-    warnSoft: 'rgba(245,205,121,0.12)',
-    danger: '#ff8a8a',
-    dangerSoft: 'rgba(255,138,138,0.12)',
-    violet: '#c09bff',
-    violetSoft: 'rgba(192,155,255,0.12)',
+    success: 'var(--v2-success)',
+    successSoft: 'var(--v2-success-soft)',
+    successLine: 'var(--v2-success-line)',
+    warn: 'var(--v2-warn)',
+    warnSoft: 'var(--v2-warn-soft)',
+    warnLine: 'var(--v2-warn-line)',
+    danger: 'var(--v2-danger)',
+    dangerSoft: 'var(--v2-danger-soft)',
+    dangerLine: 'var(--v2-danger-line)',
+    violet: 'var(--v2-violet)',
+    violetSoft: 'var(--v2-violet-soft)',
   },
   shadow: {
-    card: '0 2px 6px rgba(2,6,14,0.28)',
-    raised: '0 10px 30px rgba(2,6,14,0.35)',
-    pop: '0 18px 48px rgba(0,0,0,0.55)',
+    card: 'var(--v2-shadow-card)',
+    raised: 'var(--v2-shadow-raise)',
+    pop: 'var(--v2-shadow-pop)',
   },
   motion: { fast: 120, base: 180, slow: 240 },
 }
 
-/* 把 A2 token 写回 V2，旧组件里引用 V2.* 的地方整体跟随 A2。 */
+/* 把 A2 token 写回 V2，旧组件里引用 V2.* 的地方整体跟随主题。 */
 Object.assign(V2, {
   text: V2_T.text.primary,
   sub: V2_T.text.secondary,
   faint: V2_T.text.tertiary,
   line: V2_T.border.subtle,
-  hover: 'rgba(255,255,255,0.06)',
+  hover: V2_T.surface.hover,
   active: V2_T.accent.soft,
   accent: V2_T.accent.base,
   success: V2_T.status.success,
@@ -10071,7 +10302,7 @@ function v2PageBgStyle(extra) {
   )
 }
 
-/* ---- 10-shell.js (1759 lines) ---- */
+/* ---- 10-shell.js (1761 lines) ---- */
 /* ═══════════════════════ M6 · V2 外壳 ═══════════════════════ */
 
 const V2_TAB_STORAGE_KEY = 'lifeos.v2.tab'
@@ -10160,6 +10391,8 @@ function LifeosPanelV2() {
 
   useEffect(function onMount() {
     runtime.report('panel-mount-v2')
+    /* 面板已挂载：再把主题变量落到面板根节点（:root 已生效时这一步只是兜底） */
+    v2ApplyTheme(v2ReadThemeKey())
     runtime.refreshBootstrap('panel-mount')
     runtime.refreshInbox('panel-mount')
     runtime.startEvents()
@@ -10301,11 +10534,11 @@ function LifeosPanelV2() {
     wrapper.style.left = Math.max(8, Math.min(x, window.innerWidth - 200)) + 'px'
     wrapper.style.top = Math.max(8, y) + 'px'
     wrapper.style.zIndex = '99999'
-    wrapper.style.background = COLORS.bgElevated || COLORS.bgBase
+    wrapper.style.background = V2_T.surface.panel2
     wrapper.style.border = '1px solid ' + V2.line
     wrapper.style.borderRadius = '10px'
     wrapper.style.padding = '4px'
-    wrapper.style.boxShadow = '0 12px 32px rgba(0,0,0,0.35)'
+    wrapper.style.boxShadow = V2_T.shadow.raised
     wrapper.style.minWidth = '170px'
     let closed = false
     function close() {
@@ -10616,9 +10849,9 @@ function LifeosPanelV2() {
             style: {
               flex: '0 0 auto',
               padding: '7px 12px',
-              background: '#3a2c12',
-              borderBottom: '1px solid #6b5423',
-              color: '#f6c453',
+              background: V2_T.status.warnSoft,
+              borderBottom: '1px solid ' + V2_T.status.warnLine,
+              color: V2_T.status.warn,
               fontSize: v2fs(12),
               lineHeight: 1.5,
             },
@@ -10681,8 +10914,8 @@ class V2PanelBoundary extends React.Component {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: COLORS.bgBase,
-          color: COLORS.labelPrimary,
+          background: V2_T.surface.app,
+          color: V2_T.text.primary,
           fontFamily: COLORS.fontFamily,
           padding: 24,
           boxSizing: 'border-box',
@@ -10697,7 +10930,7 @@ class V2PanelBoundary extends React.Component {
             padding: 20,
             borderRadius: 12,
             border: '1px solid ' + V2.line,
-            background: COLORS.bgLayer1 || COLORS.bgBase,
+            background: V2_T.surface.panel,
           },
         },
         h('div', { style: { fontSize: v2fs(16), fontWeight: 600, marginBottom: 8 } }, 'LifeOS 界面加载失败'),
@@ -11412,7 +11645,7 @@ function V2HostCaptureDialog(props) {
       padding: '10px 12px',
       borderRadius: 10,
       border: '1px solid ' + V2.line,
-      background: 'rgba(255,255,255,0.02)',
+      background: V2_T.surface.hover,
       display: 'flex',
       flexDirection: 'column',
       gap: 8,
@@ -11630,7 +11863,7 @@ function V2HostCaptureDialog(props) {
         paddingTop: (typeof TOP_CLEARANCE === 'number' ? TOP_CLEARANCE : 0) + 60,
         paddingLeft: 16,
         paddingRight: 16,
-        background: 'rgba(2,6,14,0.55)',
+        background: V2_T.surface.overlay,
       },
       onMouseDown: function onMouseDown(event) {
         if (event.target === event.currentTarget) close()
@@ -11644,10 +11877,10 @@ function V2HostCaptureDialog(props) {
         'aria-label': '快速记录',
         style: {
           width: 'min(560px,92vw)',
-          background: COLORS.bgLayer2 || COLORS.bgBase,
+          background: V2_T.surface.panel2,
           border: '1px solid ' + V2.line,
           borderRadius: 12,
-          boxShadow: '0 18px 60px rgba(0,0,0,0.5)',
+          boxShadow: V2_T.shadow.pop,
           padding: '14px 16px 12px',
           display: 'flex',
           flexDirection: 'column',
@@ -11767,7 +12000,7 @@ function V2HostCaptureDialog(props) {
           padding: '9px 11px',
           border: '1px solid ' + V2.line,
           borderRadius: 8,
-          background: 'rgba(255,255,255,0.02)',
+          background: V2_T.surface.hover,
           resize: 'vertical',
           fontFamily: COLORS.fontFamily,
           lineHeight: 1.6,
@@ -11789,8 +12022,8 @@ function V2HostCaptureDialog(props) {
               fontSize: v2fs(11),
               lineHeight: '16px',
               color: notice.kind === 'error' ? V2.danger : V2.text,
-              background: notice.kind === 'error' ? 'rgba(255,138,138,0.12)' : 'rgba(110,168,254,0.12)',
-              border: '1px solid ' + (notice.kind === 'error' ? 'rgba(255,138,138,0.35)' : 'rgba(110,168,254,0.35)'),
+              background: notice.kind === 'error' ? V2_T.status.dangerSoft : V2_T.accent.soft,
+              border: '1px solid ' + (notice.kind === 'error' ? V2_T.status.dangerLine : V2_T.accent.line),
             },
           },
           h(V2Icon, { name: notice.kind === 'error' ? 'flag' : 'bell', size: 12 }),
@@ -11822,7 +12055,7 @@ function V2HostCaptureDialog(props) {
             type: 'button',
             disabled: saving,
             onClick: submit,
-            style: Object.assign({}, v2BtnStyle('primary'), hintPulse ? { boxShadow: '0 0 0 2px rgba(110,168,254,0.5)' } : null),
+            style: Object.assign({}, v2BtnStyle('primary'), hintPulse ? { boxShadow: '0 0 0 2px ' + V2_T.accent.soft } : null),
           },
           saving ? '保存中…' : '保存',
         ),
@@ -12583,7 +12816,7 @@ function TaskArowV2(props) {
         props.onToggle(task)
       },
       style: v2CheckStyle(task),
-    }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: '#0b0e14', strokeWidth: 3 }) : null),
+    }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: V2_T.accent.on, strokeWidth: 3 }) : null),
     h(
       'div',
       { style: { flex: '1 1 auto', minWidth: 0 } },
@@ -14684,7 +14917,7 @@ function TaskTabV2(props) {
       left: '0',
       right: '0',
       bottom: '0',
-      background: 'rgba(0,0,0,0.45)',
+      background: V2_T.surface.overlay,
       zIndex: '99998',
       display: 'flex',
       alignItems: 'center',
@@ -14982,7 +15215,7 @@ function TaskTabV2(props) {
     const mask = document.createElement('div')
     Object.assign(mask.style, {
       position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
-      background: 'rgba(0,0,0,0.45)', zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: V2_T.surface.overlay, zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
     })
     const panel = document.createElement('div')
     Object.assign(panel.style, {
@@ -15188,7 +15421,7 @@ function TaskTabV2(props) {
     const mask = document.createElement('div')
     Object.assign(mask.style, {
       position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
-      background: 'rgba(0,0,0,0.45)', zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: V2_T.surface.overlay, zIndex: '99998', display: 'flex', alignItems: 'center', justifyContent: 'center',
     })
     const panel = document.createElement('div')
     Object.assign(panel.style, {
@@ -16567,7 +16800,7 @@ function TaskTabV2(props) {
           type: 'button',
           onClick: function onClick() { toggleTask(task) },
           style: v2CheckStyle(task),
-        }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: '#0b0e14', strokeWidth: 3 }) : null),
+        }, v2TaskCompleted(task) ? h(V2Icon, { name: 'check', size: 11, color: V2_T.accent.on, strokeWidth: 3 }) : null),
         h('input', {
           value: task.title,
           onChange: function onChange(e) { update({ detail: Object.assign({}, task, { title: e.target.value }) }) },
@@ -16942,7 +17175,7 @@ function TaskTabV2(props) {
           ? h('button', { type: 'button', onClick: function onClick() { restoreTask(task) }, style: v2BtnStyle('soft', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, background: V2_T.surface.panel3, color: V2_T.text.primary }) }, '恢复')
           : h('button', { type: 'button', onClick: function onClick() { deleteTask(task) }, style: v2BtnStyle('ghost', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, color: V2_T.status.danger }) }, '删除'),
         state.scope.kind === 'trash'
-          ? h('button', { type: 'button', onClick: function onClick() { purgeTask(task) }, style: v2BtnStyle('danger', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, border: '1px solid ' + V2_T.status.danger + '55' }) }, '彻底删除')
+          ? h('button', { type: 'button', onClick: function onClick() { purgeTask(task) }, style: v2BtnStyle('danger', { fontSize: v2fs(11), height: 32, padding: '0 12px', borderRadius: V2_T.radius.md, border: '1px solid ' + V2_T.status.dangerLine }) }, '彻底删除')
           : null,
       ),
     )
@@ -17335,7 +17568,7 @@ function v2MatchFilterDef(task, filter) {
   return conditions.every(function every(condition) { return v2MatchFilterCondition(task, condition) })
 }
 
-/* ---- 30-calendar.js (4570 lines) ---- */
+/* ---- 30-calendar.js (4583 lines) ---- */
 /* ═══════════════════════ M6 · 日历 Tab（V2） ═══════════════════════ */
 /* 说明：本文件由 scripts/build-v2.mjs 内联到 client.js 的 V2-MODULES 区段，
    与 00-core.js / 10-shell.js / 20-tasks.js 共用同一 factory 作用域。
@@ -17360,10 +17593,17 @@ const CAL2_PRIORITY_OPTIONS = [
   { value: 'none', label: '无优先级' },
 ]
 const CAL2_PRIORITY_COLORS = {
-  high: '#ff8a8a',
-  medium: '#f5cd79',
-  low: '#6ea8fe',
-  none: '#7d8494',
+  high: V2_T.status.danger,
+  medium: V2_T.status.warn,
+  low: V2_T.accent.base,
+  none: V2_T.text.tertiary,
+}
+/* 事件块底色：颜色值是 var(--v2-*) 变量，不能再拼 8 位 hex 透明度，改用配套的 soft token。 */
+const CAL2_PRIORITY_SOFT = {
+  high: V2_T.status.dangerSoft,
+  medium: V2_T.status.warnSoft,
+  low: V2_T.accent.soft,
+  none: V2_T.surface.hover,
 }
 const CAL2_SIDEBAR_WIDTH = 296
 const CAL2_SIDEBAR_MIN = 236
@@ -17399,8 +17639,8 @@ const CAL2_STATE_KEY = 'lifeos.v2.calendar'
 const CAL2_MIN_DURATION = 15
 const CAL2_DEFAULT_DURATION = 60
 const CAL2_DRAG_SELECT_THRESHOLD = 4
-const CAL2_ERR_COLOR = '#ff8a8a'
-const CAL2_ACCENT = '#6ea8fe'
+const CAL2_ERR_COLOR = V2_T.status.danger
+const CAL2_ACCENT = V2_T.accent.base
 const CAL2_BAR_SORT_DEFS = [
   { id: 'date', label: '日期' },
   { id: 'priority', label: '优先级' },
@@ -17669,6 +17909,11 @@ function cal2IsoWeekday(dayKey) {
 function cal2TaskColor(task) {
   const priority = task && task.priority ? String(task.priority) : 'none'
   return CAL2_PRIORITY_COLORS[priority] || CAL2_PRIORITY_COLORS.none
+}
+
+function cal2TaskSoft(task) {
+  const priority = task && task.priority ? String(task.priority) : 'none'
+  return CAL2_PRIORITY_SOFT[priority] || CAL2_PRIORITY_SOFT.none
 }
 
 function cal2MergeTasks(primary, secondary) {
@@ -18552,7 +18797,7 @@ function Cal2TaskModal(props) {
                   border: '1px solid ' + V2_T.accent.base,
                   background: V2_T.accent.base,
                   borderRadius: V2_T.radius.sm,
-                  color: '#fff',
+                  color: V2_T.accent.on,
                   fontFamily: COLORS.fontFamily,
                   fontSize: v2fs(V2_T.font.body),
                   fontWeight: 500,
@@ -19912,7 +20157,7 @@ function CalendarTabV2(props) {
           openEdit(task)
         },
         onMouseEnter: cal2HoverIn(V2_T.surface.panel3),
-        onMouseLeave: cal2HoverOut(multi ? 'rgba(110, 168, 254, 0.12)' : V2_T.surface.panel2),
+        onMouseLeave: cal2HoverOut(multi ? V2_T.accent.soft : V2_T.surface.panel2),
         title:
           task.title +
           (entry.timed ? ' ' + cal2MinToHm(entry.startMin) + '–' + cal2MinToHm(entry.endMin) : '') +
@@ -19929,7 +20174,7 @@ function CalendarTabV2(props) {
           borderLeft:
             '2px solid ' +
             (segment === 'start' || !multi ? (hasPriority ? color : 'transparent') : V2_T.accent.line),
-          background: multi ? 'rgba(110, 168, 254, 0.12)' : V2_T.surface.panel2,
+          background: multi ? V2_T.accent.soft : V2_T.surface.panel2,
           fontSize: v2fs(V2_T.font.caption),
           color: V2_T.text.primary,
           whiteSpace: 'nowrap',
@@ -20214,9 +20459,9 @@ function CalendarTabV2(props) {
             : isDragOver
               ? V2_T.accent.soft
               : otherMonth
-                ? 'rgba(129, 144, 168, 0.045)'
+                ? V2_T.surface.hover
                 : isToday
-                  ? 'rgba(110, 168, 254, 0.05)'
+                  ? V2_T.accent.wash
                   : 'transparent',
           boxShadow: isDragOver ? 'inset 0 0 0 1px ' + V2_T.accent.line : 'none',
           cursor: 'pointer',
@@ -20254,7 +20499,7 @@ function CalendarTabV2(props) {
                       boxSizing: 'border-box',
                       borderRadius: 6,
                       background: V2_T.accent.base,
-                      color: '#fff',
+                      color: V2_T.accent.on,
                       fontSize: v2fs(V2_T.font.meta),
                       fontWeight: 600,
                     }
@@ -20263,7 +20508,7 @@ function CalendarTabV2(props) {
                       alignItems: 'center',
                       height: 20,
                       fontSize: v2fs(V2_T.font.meta),
-                      color: otherMonth ? 'rgba(129, 144, 168, 0.55)' : V2_T.text.tertiary,
+                      color: otherMonth ? V2_T.text.tertiary : V2_T.text.tertiary,
                       fontWeight: 500,
                     },
               },
@@ -20402,7 +20647,7 @@ function CalendarTabV2(props) {
           top: top,
           height: height,
           borderRadius: V2_T.radius.sm,
-          background: 'rgba(110, 168, 254, 0.14)',
+          background: V2_T.accent.soft,
           border: '1px dashed ' + V2_T.accent.line,
           zIndex: 5,
           pointerEvents: 'none',
@@ -20449,7 +20694,7 @@ function CalendarTabV2(props) {
           height: height,
           borderRadius: V2_T.radius.sm,
           background: V2_T.status.successSoft,
-          border: '1px dashed rgba(98, 223, 174, 0.6)',
+          border: '1px dashed ' + V2_T.status.successLine,
           zIndex: 4,
           pointerEvents: 'none',
           padding: '3px 6px',
@@ -20672,6 +20917,7 @@ function CalendarTabV2(props) {
       const top = Math.max(0, ((shownStart - offsetMinutes) * hourPx) / 60)
       const height = Math.max(16, ((shownEnd - shownStart) * hourPx) / 60)
       const color = cal2TaskColor(item.task)
+      const soft = cal2TaskSoft(item.task)
       const timeText = multiSegment
         ? segment === 'mid'
           ? '全天延续'
@@ -20701,11 +20947,11 @@ function CalendarTabV2(props) {
                 }
               : undefined,
             onMouseEnter: function hoverIn(event) {
-              event.currentTarget.style.background = color + '2e'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = V2_T.shadow.card
             },
             onMouseLeave: function hoverOut(event) {
-              event.currentTarget.style.background = color + '1f'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = 'none'
             },
             style: {
@@ -20717,7 +20963,7 @@ function CalendarTabV2(props) {
               borderRadius: V2_T.radius.sm,
               border: 'none',
               borderLeft: '3px solid ' + color,
-              background: color + '1f',
+              background: soft,
               color: V2_T.text.primary,
               padding: '4px 8px',
               fontSize: view === 'day' ? 12.5 : 11.5,
@@ -20793,7 +21039,7 @@ function CalendarTabV2(props) {
                       right: 3,
                       top: 3,
                       border: 'none',
-                      background: 'rgba(4, 8, 14, 0.55)',
+                      background: V2_T.surface.overlay,
                       color: V2_T.status.warn,
                       fontSize: v2fs(9.5),
                       borderRadius: 4,
@@ -20864,9 +21110,9 @@ function CalendarTabV2(props) {
           height: gridHeight,
           borderRight: index === viewDays.length - 1 ? 'none' : '1px solid ' + V2_T.border.subtle,
           boxSizing: 'border-box',
-          background: isDropOver ? V2_T.accent.soft : isToday ? 'rgba(110, 168, 254, 0.04)' : 'transparent',
+          background: isDropOver ? V2_T.accent.soft : isToday ? V2_T.accent.wash : 'transparent',
           backgroundImage:
-            'linear-gradient(to bottom, ' + V2_T.border.subtle + ' 1px, transparent 1px), linear-gradient(to bottom, rgba(42, 55, 76, 0.55) 1px, transparent 1px)',
+            'linear-gradient(to bottom, ' + V2_T.border.subtle + ' 1px, transparent 1px), linear-gradient(to bottom, ' + V2_T.border.grid + ' 1px, transparent 1px)',
           backgroundSize: '100% ' + hourPx + 'px, 100% ' + hourPx / 2 + 'px',
           cursor: 'crosshair',
           userSelect: 'none',
@@ -21070,7 +21316,7 @@ function CalendarTabV2(props) {
             justifyContent: 'center',
             gap: 1,
             cursor: 'pointer',
-            background: isToday ? 'rgba(110, 168, 254, 0.08)' : 'transparent',
+            background: isToday ? V2_T.accent.wash : 'transparent',
             minWidth: 0,
           },
         },
@@ -21795,7 +22041,7 @@ function CalendarTabV2(props) {
           gap: 8,
           padding: '7px 16px',
           background: V2_T.status.dangerSoft,
-          borderBottom: '1px solid rgba(255, 138, 138, 0.25)',
+          borderBottom: '1px solid ' + V2_T.status.dangerLine,
           color: V2_T.status.danger,
           fontSize: v2fs(V2_T.font.meta),
           flex: '0 0 auto',
@@ -21825,7 +22071,7 @@ function CalendarTabV2(props) {
               padding: '0 10px',
               display: 'inline-flex',
               alignItems: 'center',
-              border: '1px solid rgba(255, 138, 138, 0.35)',
+              border: '1px solid ' + V2_T.status.dangerLine,
               background: 'transparent',
               borderRadius: 6,
               color: V2_T.status.danger,
@@ -27057,7 +27303,7 @@ function v2NotesBtnStyle(kind, extra) {
   }
   if (kind === 'primary') {
     return Object.assign(
-      v2BtnStyle('primary', Object.assign(base, { background: V2_T.accent.base, borderColor: V2_T.accent.base, color: '#ffffff' })),
+      v2BtnStyle('primary', Object.assign(base, { background: V2_T.accent.base, borderColor: V2_T.accent.base, color: V2_T.accent.on })),
       extra || {},
     )
   }
@@ -27069,7 +27315,7 @@ function v2NotesBtnStyle(kind, extra) {
   }
   if (kind === 'danger') {
     return Object.assign(
-      v2BtnStyle('danger', Object.assign(base, { background: V2_T.status.dangerSoft, borderColor: 'rgba(255,138,138,0.36)', color: V2_T.status.danger })),
+      v2BtnStyle('danger', Object.assign(base, { background: V2_T.status.dangerSoft, borderColor: V2_T.status.dangerLine, color: V2_T.status.danger })),
       extra || {},
     )
   }
@@ -28672,7 +28918,7 @@ function NotesTabV2(props) {
           flex: '0 0 auto',
         },
       },
-      checked ? h(V2Icon, { name: 'check', size: 10, color: '#ffffff' }) : null,
+      checked ? h(V2Icon, { name: 'check', size: 10, color: V2_T.accent.on }) : null,
     )
   }
 
@@ -29222,7 +29468,7 @@ function NotesTabV2(props) {
                     padding: '8px 10px',
                     borderRadius: V2_T.radius.sm,
                     background: V2_T.status.dangerSoft,
-                    border: '1px solid rgba(255,138,138,0.28)',
+                    border: '1px solid ' + V2_T.status.dangerLine,
                     fontSize: V2_T.font.caption,
                     color: V2_T.status.danger,
                     lineHeight: '16px',
@@ -29259,7 +29505,7 @@ function NotesTabV2(props) {
                     padding: '8px 10px',
                     borderRadius: V2_T.radius.sm,
                     background: V2_T.status.warnSoft,
-                    border: '1px solid rgba(245,205,121,0.28)',
+                    border: '1px solid ' + V2_T.status.warnLine,
                     fontSize: V2_T.font.caption,
                     color: V2_T.status.warn,
                     lineHeight: '16px',
@@ -29683,7 +29929,7 @@ function NotesTabV2(props) {
           padding: '8px 12px',
           margin: '8px 12px 0',
           background: danger ? V2_T.status.dangerSoft : V2_T.status.warnSoft,
-          borderColor: danger ? 'rgba(255,138,138,0.33)' : 'rgba(245,205,121,0.33)',
+          borderColor: danger ? V2_T.status.dangerLine : V2_T.status.warnLine,
           flex: '0 0 auto',
           flexWrap: 'wrap',
         }),
@@ -29853,8 +30099,8 @@ function NotesTabV2(props) {
           type: 'button',
           onClick: function onClick() { saveNow(true) },
           onMouseEnter: function onMouseEnter(event) {
-            event.currentTarget.style.background = '#86b8ff'
-            event.currentTarget.style.borderColor = '#86b8ff'
+            event.currentTarget.style.background = V2_T.accent.hover
+            event.currentTarget.style.borderColor = V2_T.accent.hover
           },
           onMouseLeave: function onMouseLeave(event) {
             event.currentTarget.style.background = V2_T.accent.base
@@ -30541,7 +30787,7 @@ function NotesTabV2(props) {
   return renderRoot()
 }
 
-/* ---- 60-settings.js (505 lines) ---- */
+/* ---- 60-settings.js (641 lines) ---- */
 /* ═══════════════════════ M12 · LifeOS 设置页（V2） ═══════════════════════
  * 目标：替换 M0 诊断页，呈现当前四个页签真正可用的偏好设置。
  * 存储：localStorage['lifeos.v2.settings']（本机、无 Host schema 变更）；
@@ -30551,7 +30797,16 @@ function NotesTabV2(props) {
 const V2_SETTINGS_KEY = 'lifeos.v2.settings'
 const V2_SETTINGS_CALENDAR_KEY = 'lifeos.v2.calendar'
 
+/* 主题常规定义在 05-tokens；单独加载本模块（旧单测/预览）时退化成默认靛蓝。 */
+const V2_SETTINGS_THEMES =
+  typeof V2_THEMES !== 'undefined' && V2_THEMES ? V2_THEMES : { indigo: { name: '靛蓝', mode: 'dark', vars: {} } }
+const V2_SETTINGS_THEME_KEYS =
+  typeof V2_THEME_KEYS !== 'undefined' && Array.isArray(V2_THEME_KEYS) ? V2_THEME_KEYS : ['indigo']
+const V2_SETTINGS_THEME_DEFAULT =
+  typeof V2_THEME_DEFAULT !== 'undefined' && V2_THEMES && V2_THEMES[V2_THEME_DEFAULT] ? V2_THEME_DEFAULT : 'indigo'
+
 const V2_SETTINGS_DEFAULTS = {
+  theme: V2_SETTINGS_THEME_DEFAULT,
   restoreLastTab: true,
   uiFontSize: 'medium',
   taskView: 'list',
@@ -30563,6 +30818,7 @@ const V2_SETTINGS_DEFAULTS = {
 }
 
 const V2_SETTINGS_ENUMS = {
+  theme: V2_SETTINGS_THEME_KEYS,
   uiFontSize: ['smaller', 'small', 'medium', 'large', 'larger'],
   taskView: ['list', 'board'],
   taskSort: ['custom', 'created', 'date', 'priority'],
@@ -30571,7 +30827,13 @@ const V2_SETTINGS_ENUMS = {
   notesFontSize: [13, 13.5, 15, 17],
 }
 
+const V2_SETTINGS_THEME_LABELS = V2_SETTINGS_THEME_KEYS.reduce(function toLabels(all, key) {
+  all[key] = V2_SETTINGS_THEMES[key].name
+  return all
+}, {})
+
 const V2_SETTINGS_LABELS = {
+  theme: V2_SETTINGS_THEME_LABELS,
   uiFontSize: { smaller: '更小', small: '小', medium: '中', large: '大', larger: '更大' },
   taskView: { list: '列表', board: '看板' },
   taskSort: { custom: '自定义', created: '创建时间', date: '日期', priority: '优先级' },
@@ -30785,6 +31047,103 @@ function v2setToggle(props) {
   )
 }
 
+function v2setThemeGrid(props) {
+  return h(
+    'div',
+    {
+      role: 'radiogroup',
+      'aria-label': '界面主题',
+      style: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill,minmax(148px,1fr))',
+        gap: 8,
+        width: '100%',
+        padding: '4px 0 10px',
+      },
+    },
+    V2_SETTINGS_THEME_KEYS.map(function renderTheme(key) {
+      const theme = V2_SETTINGS_THEMES[key]
+      const active = key === props.value
+      return h(
+        'button',
+        {
+          key: key,
+          type: 'button',
+          role: 'radio',
+          'aria-checked': active ? 'true' : 'false',
+          onClick: function onClick() {
+            props.onChange(key)
+          },
+          onFocus: function onFocus(event) {
+            Object.assign(event.currentTarget.style, v2FocusRing({}))
+          },
+          onBlur: function onBlur(event) {
+            event.currentTarget.style.boxShadow = 'none'
+          },
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 9,
+            padding: '8px 10px',
+            textAlign: 'left',
+            cursor: 'pointer',
+            background: active ? V2_T.accent.soft : V2_T.surface.input,
+            border: '1px solid ' + (active ? V2_T.accent.line : V2_T.border.subtle),
+            borderRadius: V2_T.radius.md,
+            color: V2_T.text.primary,
+          },
+        },
+        h(
+          'span',
+          {
+            'aria-hidden': 'true',
+            style: {
+              width: 30,
+              height: 30,
+              flex: '0 0 auto',
+              position: 'relative',
+              overflow: 'hidden',
+              borderRadius: 7,
+              background: theme.vars['--v2-app'],
+              border: '1px solid ' + theme.vars['--v2-border'],
+            },
+          },
+          h('span', {
+            style: {
+              position: 'absolute',
+              left: 5,
+              right: 5,
+              bottom: 5,
+              height: 6,
+              borderRadius: 3,
+              background: theme.vars['--v2-accent'],
+            },
+          }),
+        ),
+        h(
+          'span',
+          { style: { minWidth: 0 } },
+          h('span', { style: { display: 'block', fontSize: v2fs(V2_T.font.body), fontWeight: 600 } }, theme.name),
+          h(
+            'span',
+            {
+              style: {
+                display: 'block',
+                fontSize: v2fs(V2_T.font.caption),
+                color: V2_T.text.tertiary,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              },
+            },
+            theme.mode === 'light' ? '浅色' : '深色',
+          ),
+        ),
+      )
+    }),
+  )
+}
+
 function v2setAboutRow(label, value, key) {
   return h(
     'div',
@@ -30855,13 +31214,18 @@ function LifeosSettingsV2() {
     {
       'aria-label': 'LifeOS 设置',
       style: {
-        padding: '20px 24px',
-        maxWidth: 820,
         boxSizing: 'border-box',
+        width: '100%',
+        /* 浅色主题下底色由宿主提供（深色），这里自带底色，避免深色字压在深底上。 */
+        background: V2_T.surface.app,
+        minHeight: '100%',
         fontFamily: COLORS.fontFamily,
         color: V2_T.text.primary,
       },
     },
+    h(
+      'div',
+      { style: { padding: '20px 24px', maxWidth: 820, boxSizing: 'border-box', margin: '0 auto' } },
     h(
       'div',
       { style: { display: 'flex', alignItems: 'baseline', gap: 10, margin: '0 0 4px' } },
@@ -30889,6 +31253,15 @@ function LifeosSettingsV2() {
       },
       savedAt ? h(V2Icon, { name: 'check', size: 13, color: V2_T.status.success }) : null,
       savedAt ? '已自动保存' : '保存在本机 localStorage；不随导出迁移。',
+    ),
+
+    v2setCard(
+      '外观',
+      '切换立即生效，保存在本机',
+      v2setThemeGrid({
+        value: settings.theme,
+        onChange: function onChangeTheme(value) { commit({ theme: value }) },
+      }),
     ),
 
     v2setCard(
@@ -31006,6 +31379,14 @@ function LifeosSettingsV2() {
       '',
       [
         v2setAboutRow('插件版本', PLUGIN_VERSION),
+        v2setAboutRow('配色主题', (V2_SETTINGS_THEMES[settings.theme] || {}).name || settings.theme),
+        v2setAboutRow(
+          '主题自检',
+          (function themeProbeText() {
+            const probe = v2ThemeProbe()
+            return probe.theme + ' · ' + probe.app + ' · 面板 ' + probe.panels
+          })(),
+        ),
         v2setAboutRow('设置存放', '本机 localStorage（lifeos.v2.settings）'),
         v2setAboutRow('快捷键', 'Ctrl/⌘+Shift+Space 快速记录 · N 新建任务'),
         v2setAboutRow('页签范围', '任务 · 日历 · 习惯 · 笔记'),
@@ -31043,6 +31424,7 @@ function LifeosSettingsV2() {
           ),
         ),
       ],
+    ),
     ),
   )
 }

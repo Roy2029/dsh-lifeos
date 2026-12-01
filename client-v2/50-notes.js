@@ -303,7 +303,7 @@ function v2NotesBtnStyle(kind, extra) {
   }
   if (kind === 'primary') {
     return Object.assign(
-      v2BtnStyle('primary', Object.assign(base, { background: V2_T.accent.base, borderColor: V2_T.accent.base, color: '#ffffff' })),
+      v2BtnStyle('primary', Object.assign(base, { background: V2_T.accent.base, borderColor: V2_T.accent.base, color: V2_T.accent.on })),
       extra || {},
     )
   }
@@ -315,7 +315,7 @@ function v2NotesBtnStyle(kind, extra) {
   }
   if (kind === 'danger') {
     return Object.assign(
-      v2BtnStyle('danger', Object.assign(base, { background: V2_T.status.dangerSoft, borderColor: 'rgba(255,138,138,0.36)', color: V2_T.status.danger })),
+      v2BtnStyle('danger', Object.assign(base, { background: V2_T.status.dangerSoft, borderColor: V2_T.status.dangerLine, color: V2_T.status.danger })),
       extra || {},
     )
   }
@@ -1918,7 +1918,7 @@ function NotesTabV2(props) {
           flex: '0 0 auto',
         },
       },
-      checked ? h(V2Icon, { name: 'check', size: 10, color: '#ffffff' }) : null,
+      checked ? h(V2Icon, { name: 'check', size: 10, color: V2_T.accent.on }) : null,
     )
   }
 
@@ -2468,7 +2468,7 @@ function NotesTabV2(props) {
                     padding: '8px 10px',
                     borderRadius: V2_T.radius.sm,
                     background: V2_T.status.dangerSoft,
-                    border: '1px solid rgba(255,138,138,0.28)',
+                    border: '1px solid ' + V2_T.status.dangerLine,
                     fontSize: V2_T.font.caption,
                     color: V2_T.status.danger,
                     lineHeight: '16px',
@@ -2505,7 +2505,7 @@ function NotesTabV2(props) {
                     padding: '8px 10px',
                     borderRadius: V2_T.radius.sm,
                     background: V2_T.status.warnSoft,
-                    border: '1px solid rgba(245,205,121,0.28)',
+                    border: '1px solid ' + V2_T.status.warnLine,
                     fontSize: V2_T.font.caption,
                     color: V2_T.status.warn,
                     lineHeight: '16px',
@@ -2929,7 +2929,7 @@ function NotesTabV2(props) {
           padding: '8px 12px',
           margin: '8px 12px 0',
           background: danger ? V2_T.status.dangerSoft : V2_T.status.warnSoft,
-          borderColor: danger ? 'rgba(255,138,138,0.33)' : 'rgba(245,205,121,0.33)',
+          borderColor: danger ? V2_T.status.dangerLine : V2_T.status.warnLine,
           flex: '0 0 auto',
           flexWrap: 'wrap',
         }),
@@ -3099,8 +3099,8 @@ function NotesTabV2(props) {
           type: 'button',
           onClick: function onClick() { saveNow(true) },
           onMouseEnter: function onMouseEnter(event) {
-            event.currentTarget.style.background = '#86b8ff'
-            event.currentTarget.style.borderColor = '#86b8ff'
+            event.currentTarget.style.background = V2_T.accent.hover
+            event.currentTarget.style.borderColor = V2_T.accent.hover
           },
           onMouseLeave: function onMouseLeave(event) {
             event.currentTarget.style.background = V2_T.accent.base

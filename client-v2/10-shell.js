@@ -86,6 +86,8 @@ function LifeosPanelV2() {
 
   useEffect(function onMount() {
     runtime.report('panel-mount-v2')
+    /* 面板已挂载：再把主题变量落到面板根节点（:root 已生效时这一步只是兜底） */
+    v2ApplyTheme(v2ReadThemeKey())
     runtime.refreshBootstrap('panel-mount')
     runtime.refreshInbox('panel-mount')
     runtime.startEvents()
@@ -227,11 +229,11 @@ function LifeosPanelV2() {
     wrapper.style.left = Math.max(8, Math.min(x, window.innerWidth - 200)) + 'px'
     wrapper.style.top = Math.max(8, y) + 'px'
     wrapper.style.zIndex = '99999'
-    wrapper.style.background = COLORS.bgElevated || COLORS.bgBase
+    wrapper.style.background = V2_T.surface.panel2
     wrapper.style.border = '1px solid ' + V2.line
     wrapper.style.borderRadius = '10px'
     wrapper.style.padding = '4px'
-    wrapper.style.boxShadow = '0 12px 32px rgba(0,0,0,0.35)'
+    wrapper.style.boxShadow = V2_T.shadow.raised
     wrapper.style.minWidth = '170px'
     let closed = false
     function close() {
@@ -542,9 +544,9 @@ function LifeosPanelV2() {
             style: {
               flex: '0 0 auto',
               padding: '7px 12px',
-              background: '#3a2c12',
-              borderBottom: '1px solid #6b5423',
-              color: '#f6c453',
+              background: V2_T.status.warnSoft,
+              borderBottom: '1px solid ' + V2_T.status.warnLine,
+              color: V2_T.status.warn,
               fontSize: v2fs(12),
               lineHeight: 1.5,
             },
@@ -607,8 +609,8 @@ class V2PanelBoundary extends React.Component {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: COLORS.bgBase,
-          color: COLORS.labelPrimary,
+          background: V2_T.surface.app,
+          color: V2_T.text.primary,
           fontFamily: COLORS.fontFamily,
           padding: 24,
           boxSizing: 'border-box',
@@ -623,7 +625,7 @@ class V2PanelBoundary extends React.Component {
             padding: 20,
             borderRadius: 12,
             border: '1px solid ' + V2.line,
-            background: COLORS.bgLayer1 || COLORS.bgBase,
+            background: V2_T.surface.panel,
           },
         },
         h('div', { style: { fontSize: v2fs(16), fontWeight: 600, marginBottom: 8 } }, 'LifeOS 界面加载失败'),
@@ -1338,7 +1340,7 @@ function V2HostCaptureDialog(props) {
       padding: '10px 12px',
       borderRadius: 10,
       border: '1px solid ' + V2.line,
-      background: 'rgba(255,255,255,0.02)',
+      background: V2_T.surface.hover,
       display: 'flex',
       flexDirection: 'column',
       gap: 8,
@@ -1556,7 +1558,7 @@ function V2HostCaptureDialog(props) {
         paddingTop: (typeof TOP_CLEARANCE === 'number' ? TOP_CLEARANCE : 0) + 60,
         paddingLeft: 16,
         paddingRight: 16,
-        background: 'rgba(2,6,14,0.55)',
+        background: V2_T.surface.overlay,
       },
       onMouseDown: function onMouseDown(event) {
         if (event.target === event.currentTarget) close()
@@ -1570,10 +1572,10 @@ function V2HostCaptureDialog(props) {
         'aria-label': '快速记录',
         style: {
           width: 'min(560px,92vw)',
-          background: COLORS.bgLayer2 || COLORS.bgBase,
+          background: V2_T.surface.panel2,
           border: '1px solid ' + V2.line,
           borderRadius: 12,
-          boxShadow: '0 18px 60px rgba(0,0,0,0.5)',
+          boxShadow: V2_T.shadow.pop,
           padding: '14px 16px 12px',
           display: 'flex',
           flexDirection: 'column',
@@ -1693,7 +1695,7 @@ function V2HostCaptureDialog(props) {
           padding: '9px 11px',
           border: '1px solid ' + V2.line,
           borderRadius: 8,
-          background: 'rgba(255,255,255,0.02)',
+          background: V2_T.surface.hover,
           resize: 'vertical',
           fontFamily: COLORS.fontFamily,
           lineHeight: 1.6,
@@ -1715,8 +1717,8 @@ function V2HostCaptureDialog(props) {
               fontSize: v2fs(11),
               lineHeight: '16px',
               color: notice.kind === 'error' ? V2.danger : V2.text,
-              background: notice.kind === 'error' ? 'rgba(255,138,138,0.12)' : 'rgba(110,168,254,0.12)',
-              border: '1px solid ' + (notice.kind === 'error' ? 'rgba(255,138,138,0.35)' : 'rgba(110,168,254,0.35)'),
+              background: notice.kind === 'error' ? V2_T.status.dangerSoft : V2_T.accent.soft,
+              border: '1px solid ' + (notice.kind === 'error' ? V2_T.status.dangerLine : V2_T.accent.line),
             },
           },
           h(V2Icon, { name: notice.kind === 'error' ? 'flag' : 'bell', size: 12 }),
@@ -1748,7 +1750,7 @@ function V2HostCaptureDialog(props) {
             type: 'button',
             disabled: saving,
             onClick: submit,
-            style: Object.assign({}, v2BtnStyle('primary'), hintPulse ? { boxShadow: '0 0 0 2px rgba(110,168,254,0.5)' } : null),
+            style: Object.assign({}, v2BtnStyle('primary'), hintPulse ? { boxShadow: '0 0 0 2px ' + V2_T.accent.soft } : null),
           },
           saving ? '保存中…' : '保存',
         ),

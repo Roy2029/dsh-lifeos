@@ -22,10 +22,17 @@ const CAL2_PRIORITY_OPTIONS = [
   { value: 'none', label: '无优先级' },
 ]
 const CAL2_PRIORITY_COLORS = {
-  high: '#ff8a8a',
-  medium: '#f5cd79',
-  low: '#6ea8fe',
-  none: '#7d8494',
+  high: V2_T.status.danger,
+  medium: V2_T.status.warn,
+  low: V2_T.accent.base,
+  none: V2_T.text.tertiary,
+}
+/* 事件块底色：颜色值是 var(--v2-*) 变量，不能再拼 8 位 hex 透明度，改用配套的 soft token。 */
+const CAL2_PRIORITY_SOFT = {
+  high: V2_T.status.dangerSoft,
+  medium: V2_T.status.warnSoft,
+  low: V2_T.accent.soft,
+  none: V2_T.surface.hover,
 }
 const CAL2_SIDEBAR_WIDTH = 296
 const CAL2_SIDEBAR_MIN = 236
@@ -61,8 +68,8 @@ const CAL2_STATE_KEY = 'lifeos.v2.calendar'
 const CAL2_MIN_DURATION = 15
 const CAL2_DEFAULT_DURATION = 60
 const CAL2_DRAG_SELECT_THRESHOLD = 4
-const CAL2_ERR_COLOR = '#ff8a8a'
-const CAL2_ACCENT = '#6ea8fe'
+const CAL2_ERR_COLOR = V2_T.status.danger
+const CAL2_ACCENT = V2_T.accent.base
 const CAL2_BAR_SORT_DEFS = [
   { id: 'date', label: '日期' },
   { id: 'priority', label: '优先级' },
@@ -331,6 +338,11 @@ function cal2IsoWeekday(dayKey) {
 function cal2TaskColor(task) {
   const priority = task && task.priority ? String(task.priority) : 'none'
   return CAL2_PRIORITY_COLORS[priority] || CAL2_PRIORITY_COLORS.none
+}
+
+function cal2TaskSoft(task) {
+  const priority = task && task.priority ? String(task.priority) : 'none'
+  return CAL2_PRIORITY_SOFT[priority] || CAL2_PRIORITY_SOFT.none
 }
 
 function cal2MergeTasks(primary, secondary) {
@@ -1214,7 +1226,7 @@ function Cal2TaskModal(props) {
                   border: '1px solid ' + V2_T.accent.base,
                   background: V2_T.accent.base,
                   borderRadius: V2_T.radius.sm,
-                  color: '#fff',
+                  color: V2_T.accent.on,
                   fontFamily: COLORS.fontFamily,
                   fontSize: v2fs(V2_T.font.body),
                   fontWeight: 500,
@@ -2574,7 +2586,7 @@ function CalendarTabV2(props) {
           openEdit(task)
         },
         onMouseEnter: cal2HoverIn(V2_T.surface.panel3),
-        onMouseLeave: cal2HoverOut(multi ? 'rgba(110, 168, 254, 0.12)' : V2_T.surface.panel2),
+        onMouseLeave: cal2HoverOut(multi ? V2_T.accent.soft : V2_T.surface.panel2),
         title:
           task.title +
           (entry.timed ? ' ' + cal2MinToHm(entry.startMin) + '–' + cal2MinToHm(entry.endMin) : '') +
@@ -2591,7 +2603,7 @@ function CalendarTabV2(props) {
           borderLeft:
             '2px solid ' +
             (segment === 'start' || !multi ? (hasPriority ? color : 'transparent') : V2_T.accent.line),
-          background: multi ? 'rgba(110, 168, 254, 0.12)' : V2_T.surface.panel2,
+          background: multi ? V2_T.accent.soft : V2_T.surface.panel2,
           fontSize: v2fs(V2_T.font.caption),
           color: V2_T.text.primary,
           whiteSpace: 'nowrap',
@@ -2876,9 +2888,9 @@ function CalendarTabV2(props) {
             : isDragOver
               ? V2_T.accent.soft
               : otherMonth
-                ? 'rgba(129, 144, 168, 0.045)'
+                ? V2_T.surface.hover
                 : isToday
-                  ? 'rgba(110, 168, 254, 0.05)'
+                  ? V2_T.accent.wash
                   : 'transparent',
           boxShadow: isDragOver ? 'inset 0 0 0 1px ' + V2_T.accent.line : 'none',
           cursor: 'pointer',
@@ -2916,7 +2928,7 @@ function CalendarTabV2(props) {
                       boxSizing: 'border-box',
                       borderRadius: 6,
                       background: V2_T.accent.base,
-                      color: '#fff',
+                      color: V2_T.accent.on,
                       fontSize: v2fs(V2_T.font.meta),
                       fontWeight: 600,
                     }
@@ -2925,7 +2937,7 @@ function CalendarTabV2(props) {
                       alignItems: 'center',
                       height: 20,
                       fontSize: v2fs(V2_T.font.meta),
-                      color: otherMonth ? 'rgba(129, 144, 168, 0.55)' : V2_T.text.tertiary,
+                      color: otherMonth ? V2_T.text.tertiary : V2_T.text.tertiary,
                       fontWeight: 500,
                     },
               },
@@ -3064,7 +3076,7 @@ function CalendarTabV2(props) {
           top: top,
           height: height,
           borderRadius: V2_T.radius.sm,
-          background: 'rgba(110, 168, 254, 0.14)',
+          background: V2_T.accent.soft,
           border: '1px dashed ' + V2_T.accent.line,
           zIndex: 5,
           pointerEvents: 'none',
@@ -3111,7 +3123,7 @@ function CalendarTabV2(props) {
           height: height,
           borderRadius: V2_T.radius.sm,
           background: V2_T.status.successSoft,
-          border: '1px dashed rgba(98, 223, 174, 0.6)',
+          border: '1px dashed ' + V2_T.status.successLine,
           zIndex: 4,
           pointerEvents: 'none',
           padding: '3px 6px',
@@ -3334,6 +3346,7 @@ function CalendarTabV2(props) {
       const top = Math.max(0, ((shownStart - offsetMinutes) * hourPx) / 60)
       const height = Math.max(16, ((shownEnd - shownStart) * hourPx) / 60)
       const color = cal2TaskColor(item.task)
+      const soft = cal2TaskSoft(item.task)
       const timeText = multiSegment
         ? segment === 'mid'
           ? '全天延续'
@@ -3363,11 +3376,11 @@ function CalendarTabV2(props) {
                 }
               : undefined,
             onMouseEnter: function hoverIn(event) {
-              event.currentTarget.style.background = color + '2e'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = V2_T.shadow.card
             },
             onMouseLeave: function hoverOut(event) {
-              event.currentTarget.style.background = color + '1f'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = 'none'
             },
             style: {
@@ -3379,7 +3392,7 @@ function CalendarTabV2(props) {
               borderRadius: V2_T.radius.sm,
               border: 'none',
               borderLeft: '3px solid ' + color,
-              background: color + '1f',
+              background: soft,
               color: V2_T.text.primary,
               padding: '4px 8px',
               fontSize: view === 'day' ? 12.5 : 11.5,
@@ -3455,7 +3468,7 @@ function CalendarTabV2(props) {
                       right: 3,
                       top: 3,
                       border: 'none',
-                      background: 'rgba(4, 8, 14, 0.55)',
+                      background: V2_T.surface.overlay,
                       color: V2_T.status.warn,
                       fontSize: v2fs(9.5),
                       borderRadius: 4,
@@ -3526,9 +3539,9 @@ function CalendarTabV2(props) {
           height: gridHeight,
           borderRight: index === viewDays.length - 1 ? 'none' : '1px solid ' + V2_T.border.subtle,
           boxSizing: 'border-box',
-          background: isDropOver ? V2_T.accent.soft : isToday ? 'rgba(110, 168, 254, 0.04)' : 'transparent',
+          background: isDropOver ? V2_T.accent.soft : isToday ? V2_T.accent.wash : 'transparent',
           backgroundImage:
-            'linear-gradient(to bottom, ' + V2_T.border.subtle + ' 1px, transparent 1px), linear-gradient(to bottom, rgba(42, 55, 76, 0.55) 1px, transparent 1px)',
+            'linear-gradient(to bottom, ' + V2_T.border.subtle + ' 1px, transparent 1px), linear-gradient(to bottom, ' + V2_T.border.grid + ' 1px, transparent 1px)',
           backgroundSize: '100% ' + hourPx + 'px, 100% ' + hourPx / 2 + 'px',
           cursor: 'crosshair',
           userSelect: 'none',
@@ -3732,7 +3745,7 @@ function CalendarTabV2(props) {
             justifyContent: 'center',
             gap: 1,
             cursor: 'pointer',
-            background: isToday ? 'rgba(110, 168, 254, 0.08)' : 'transparent',
+            background: isToday ? V2_T.accent.wash : 'transparent',
             minWidth: 0,
           },
         },
@@ -4457,7 +4470,7 @@ function CalendarTabV2(props) {
           gap: 8,
           padding: '7px 16px',
           background: V2_T.status.dangerSoft,
-          borderBottom: '1px solid rgba(255, 138, 138, 0.25)',
+          borderBottom: '1px solid ' + V2_T.status.dangerLine,
           color: V2_T.status.danger,
           fontSize: v2fs(V2_T.font.meta),
           flex: '0 0 auto',
@@ -4487,7 +4500,7 @@ function CalendarTabV2(props) {
               padding: '0 10px',
               display: 'inline-flex',
               alignItems: 'center',
-              border: '1px solid rgba(255, 138, 138, 0.35)',
+              border: '1px solid ' + V2_T.status.dangerLine,
               background: 'transparent',
               borderRadius: 6,
               color: V2_T.status.danger,
