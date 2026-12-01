@@ -27,6 +27,13 @@ const CAL2_PRIORITY_COLORS = {
   low: V2_T.accent.base,
   none: V2_T.text.tertiary,
 }
+/* 事件块底色：颜色值是 var(--v2-*) 变量，不能再拼 8 位 hex 透明度，改用配套的 soft token。 */
+const CAL2_PRIORITY_SOFT = {
+  high: V2_T.status.dangerSoft,
+  medium: V2_T.status.warnSoft,
+  low: V2_T.accent.soft,
+  none: V2_T.surface.hover,
+}
 const CAL2_SIDEBAR_WIDTH = 296
 const CAL2_SIDEBAR_MIN = 236
 const CAL2_SIDEBAR_MAX = 440
@@ -331,6 +338,11 @@ function cal2IsoWeekday(dayKey) {
 function cal2TaskColor(task) {
   const priority = task && task.priority ? String(task.priority) : 'none'
   return CAL2_PRIORITY_COLORS[priority] || CAL2_PRIORITY_COLORS.none
+}
+
+function cal2TaskSoft(task) {
+  const priority = task && task.priority ? String(task.priority) : 'none'
+  return CAL2_PRIORITY_SOFT[priority] || CAL2_PRIORITY_SOFT.none
 }
 
 function cal2MergeTasks(primary, secondary) {
@@ -3334,6 +3346,7 @@ function CalendarTabV2(props) {
       const top = Math.max(0, ((shownStart - offsetMinutes) * hourPx) / 60)
       const height = Math.max(16, ((shownEnd - shownStart) * hourPx) / 60)
       const color = cal2TaskColor(item.task)
+      const soft = cal2TaskSoft(item.task)
       const timeText = multiSegment
         ? segment === 'mid'
           ? '全天延续'
@@ -3363,11 +3376,11 @@ function CalendarTabV2(props) {
                 }
               : undefined,
             onMouseEnter: function hoverIn(event) {
-              event.currentTarget.style.background = color + '2e'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = V2_T.shadow.card
             },
             onMouseLeave: function hoverOut(event) {
-              event.currentTarget.style.background = color + '1f'
+              event.currentTarget.style.background = soft
               event.currentTarget.style.boxShadow = 'none'
             },
             style: {
@@ -3379,7 +3392,7 @@ function CalendarTabV2(props) {
               borderRadius: V2_T.radius.sm,
               border: 'none',
               borderLeft: '3px solid ' + color,
-              background: color + '1f',
+              background: soft,
               color: V2_T.text.primary,
               padding: '4px 8px',
               fontSize: view === 'day' ? 12.5 : 11.5,

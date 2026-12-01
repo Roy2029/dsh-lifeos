@@ -7,8 +7,16 @@
 const V2_SETTINGS_KEY = 'lifeos.v2.settings'
 const V2_SETTINGS_CALENDAR_KEY = 'lifeos.v2.calendar'
 
+/* 主题常规定义在 05-tokens；单独加载本模块（旧单测/预览）时退化成默认靛蓝。 */
+const V2_SETTINGS_THEMES =
+  typeof V2_THEMES !== 'undefined' && V2_THEMES ? V2_THEMES : { indigo: { name: '靛蓝', mode: 'dark', vars: {} } }
+const V2_SETTINGS_THEME_KEYS =
+  typeof V2_THEME_KEYS !== 'undefined' && Array.isArray(V2_THEME_KEYS) ? V2_THEME_KEYS : ['indigo']
+const V2_SETTINGS_THEME_DEFAULT =
+  typeof V2_THEME_DEFAULT !== 'undefined' && V2_THEMES && V2_THEMES[V2_THEME_DEFAULT] ? V2_THEME_DEFAULT : 'indigo'
+
 const V2_SETTINGS_DEFAULTS = {
-  theme: V2_THEME_DEFAULT,
+  theme: V2_SETTINGS_THEME_DEFAULT,
   restoreLastTab: true,
   uiFontSize: 'medium',
   taskView: 'list',
@@ -20,7 +28,7 @@ const V2_SETTINGS_DEFAULTS = {
 }
 
 const V2_SETTINGS_ENUMS = {
-  theme: V2_THEME_KEYS,
+  theme: V2_SETTINGS_THEME_KEYS,
   uiFontSize: ['smaller', 'small', 'medium', 'large', 'larger'],
   taskView: ['list', 'board'],
   taskSort: ['custom', 'created', 'date', 'priority'],
@@ -29,8 +37,8 @@ const V2_SETTINGS_ENUMS = {
   notesFontSize: [13, 13.5, 15, 17],
 }
 
-const V2_SETTINGS_THEME_LABELS = V2_THEME_KEYS.reduce(function toLabels(all, key) {
-  all[key] = V2_THEMES[key].name
+const V2_SETTINGS_THEME_LABELS = V2_SETTINGS_THEME_KEYS.reduce(function toLabels(all, key) {
+  all[key] = V2_SETTINGS_THEMES[key].name
   return all
 }, {})
 
@@ -263,8 +271,8 @@ function v2setThemeGrid(props) {
         padding: '4px 0 10px',
       },
     },
-    V2_THEME_KEYS.map(function renderTheme(key) {
-      const theme = V2_THEMES[key]
+    V2_SETTINGS_THEME_KEYS.map(function renderTheme(key) {
+      const theme = V2_SETTINGS_THEMES[key]
       const active = key === props.value
       return h(
         'button',
@@ -416,13 +424,18 @@ function LifeosSettingsV2() {
     {
       'aria-label': 'LifeOS 设置',
       style: {
-        padding: '20px 24px',
-        maxWidth: 820,
         boxSizing: 'border-box',
+        width: '100%',
+        /* 浅色主题下底色由宿主提供（深色），这里自带底色，避免深色字压在深底上。 */
+        background: V2_T.surface.app,
+        minHeight: '100%',
         fontFamily: COLORS.fontFamily,
         color: V2_T.text.primary,
       },
     },
+    h(
+      'div',
+      { style: { padding: '20px 24px', maxWidth: 820, boxSizing: 'border-box', margin: '0 auto' } },
     h(
       'div',
       { style: { display: 'flex', alignItems: 'baseline', gap: 10, margin: '0 0 4px' } },
@@ -576,7 +589,7 @@ function LifeosSettingsV2() {
       '',
       [
         v2setAboutRow('插件版本', PLUGIN_VERSION),
-        v2setAboutRow('配色主题', (V2_THEMES[settings.theme] || {}).name || settings.theme),
+        v2setAboutRow('配色主题', (V2_SETTINGS_THEMES[settings.theme] || {}).name || settings.theme),
         v2setAboutRow(
           '主题自检',
           (function themeProbeText() {
@@ -621,6 +634,7 @@ function LifeosSettingsV2() {
           ),
         ),
       ],
+    ),
     ),
   )
 }
